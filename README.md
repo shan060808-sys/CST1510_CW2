@@ -2,6 +2,9 @@
 
 A Streamlit application for exploring country-level COVID-19 case data. Users can register and sign in, search and chart the dataset, manage records, and ask an AI assistant questions about a summary of the data.
 
+- **User guide:** This README
+- **Academic report:** [REPORT.md](REPORT.md)
+
 ## Features
 
 - **User accounts:** Registration and login with bcrypt-hashed passwords.
@@ -16,7 +19,7 @@ A Streamlit application for exploring country-level COVID-19 case data. Users ca
 
 | Area | Technology |
 |---|---|
-| Language | Python |
+| Language | Python 3.10+ |
 | Web app | Streamlit |
 | Data processing | pandas |
 | Database | SQLite (`sqlite3`) |
@@ -57,9 +60,9 @@ Install dependencies:
 python -m pip install -r requirements.txt
 ```
 
-### Prepare the data
+## Prepare the data
 
-The repository includes `DATA/raw.csv`. On its first run, `main.py` creates the database and imports this CSV if the records table does not exist. You can start the app directly using the command below.
+The repository includes `DATA/raw.csv`. On its first run, `main.py` creates the database and imports this CSV if the `records` table does not exist.
 
 To retrieve a fresh CSV from disease.sh and load it into SQLite, run:
 
@@ -68,33 +71,43 @@ python fetch_data.py
 python load_data.py
 ```
 
-`load_data.py` replaces the existing records table with the rows in `DATA/raw.csv`. Run it again whenever you want to reload that CSV.
+`load_data.py` replaces the existing `records` table with the rows in `DATA/raw.csv`. Run it again whenever you want to reload that CSV.
 
-### Start the app
+## Start the app
 
 ```bash
 streamlit run main.py
 ```
 
-Open the local URL shown in the terminal, then register an account or sign in. The **Data**, **Dashboard**, and **Manage** pages require login. The app's SQLite database is created at `DATA/app.db`.
+Open the local URL shown in the terminal, then register an account or sign in. The **Data**, **Dashboard**, **Manage**, and **Ask AI** pages require login. The app's SQLite database is created at `DATA/app.db`.
 
 ## Ask AI configuration
 
-The Ask AI page is optional; the rest of the app can be used without an AI key. To enable it, create `.streamlit/secrets.toml` with:
+The Ask AI page is optional; the rest of the app can be used without an AI key. Choose an environment variable or Streamlit secret:
+
+```bash
+# macOS / Linux
+export AI_API_KEY="your-groq-api-key"
+
+# Windows PowerShell
+$env:AI_API_KEY="your-groq-api-key"
+```
+
+For a secrets file, copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml`, then add:
 
 ```toml
 AI_API_KEY = "your-groq-api-key"
 ```
 
-The current provider is Groq, configured in `app_model/ai.py`. Never commit `.streamlit/secrets.toml` or share the key. For Streamlit Community Cloud, add the same `AI_API_KEY` setting in the app's **Settings → Secrets**.
+The provider is Groq by default, configured in `app_model/ai.py`. Never commit `.streamlit/secrets.toml` or share the key. For Streamlit Community Cloud, add the same `AI_API_KEY` setting in the app's **Settings → Secrets**.
 
-When you submit a question, the app sends the chat history and a compact dataset summary—including aggregate statistics, selected category counts, and up to five sample rows—to the configured AI provider. Do not use the AI feature with data you are not authorized to share with that provider.
+The page sends a compact data summary, chat history, and the submitted question to the provider. Do not use the feature with data you are not authorized to share externally.
 
 ## Data and privacy notes
 
-The source endpoint provides country-level COVID-19 data; `fetch_data.py` keeps the country, continent, and case-count fields. The checked-in CSV is a snapshot and may become outdated. Refresh it with `python fetch_data.py` when the API is available.
+The source endpoint provides country-level COVID-19 data. `fetch_data.py` retains the country, continent, and case-count fields. The checked-in CSV is a snapshot and may become outdated; refresh it with `python fetch_data.py` when the API is available.
 
-All signed-in users work with the same SQLite records. This coursework app is intended for learning and demonstration, not as a production authentication or data-management service. A local SQLite database may not persist across application restarts or deployments on hosting platforms with ephemeral storage.
+All signed-in users work with the same SQLite records. This coursework app demonstrates local authentication and data management rather than production identity controls or durable multi-user storage. SQLite persistence can differ on hosting platforms with ephemeral storage.
 
 ## Tests
 
@@ -104,7 +117,7 @@ Run the test suite from the repository root:
 python -m pytest -v
 ```
 
-The tests cover registration and login, password hashing, record CRUD and search, AI request behavior with a mocked client, and the COVID-19 data model.
+The tests cover registration and login, password hashing, record CRUD and search, AI request behaviour with a mocked client, and the COVID-19 data model.
 
 ## Project structure
 
@@ -112,27 +125,36 @@ The tests cover registration and login, password hashing, record CRUD and search
 CST1510_CW2/
 ├── app_model/              # Database, users, records, session, models, and AI
 ├── pages/
-│   ├── 1_Data.py            # Searchable and sortable data table
+│   ├── 1_Data.py           # Searchable and sortable data table
 │   ├── 2_Dashboard.py      # Filters, metrics, and charts
 │   ├── 3_Manage.py         # Add, edit, and delete records
 │   └── 4_Ask_AI.py         # AI chat page
 ├── DATA/
-│   └── raw.csv              # Included country-level data snapshot
-├── extras/                  # Coursework lab notebooks
+│   └── raw.csv             # Included country-level data snapshot
+├── extras/                 # Coursework lab notebooks
 ├── tests/
 │   └── test_project.py
 ├── .streamlit/
-│   └── secrets.toml.example # Secrets placeholder; add your own secrets.toml
-├── fetch_data.py            # Fetch and clean data from disease.sh
-├── load_data.py             # Load CSV data and migrate legacy users
-├── main.py                  # Streamlit entry point and login/register
-├── auth.py                  # Earlier terminal-based authentication exercise
+│   └── secrets.toml.example
+├── fetch_data.py           # Fetch and clean disease.sh data
+├── load_data.py            # Load CSV data and migrate legacy users
+├── main.py                 # Streamlit entry point and authentication
+├── auth.py                 # Earlier terminal authentication exercise
+├── README.md               # Installation and usage guide
+├── REPORT.md               # Academic design and implementation report
 └── requirements.txt
 ```
 
 ## Deployment
 
 The app can be deployed through [Streamlit Community Cloud](https://share.streamlit.io/): connect this repository, select `main.py` as the app file, and configure `AI_API_KEY` in the app's Secrets settings if you want to enable Ask AI. Consider the hosting platform's storage behavior before relying on SQLite for persistent records.
+
+## Troubleshooting
+
+- **Data page says the database has no data:** run `python load_data.py` from the repository root.
+- **API refresh fails:** check internet access or whether `https://disease.sh/v3/covid-19/countries` is reachable.
+- **Ask AI has no key:** set `AI_API_KEY` or add it to `.streamlit/secrets.toml`, then restart Streamlit.
+- **Login is rejected:** ensure the username and password are correct; registration requires at least eight password characters.
 
 ## Acknowledgements
 
