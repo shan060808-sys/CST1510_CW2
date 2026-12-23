@@ -11,6 +11,7 @@ from app_model.db import connect_database
 from app_model.records import add_record, count_records, delete_record, get_all_records, search_records, update_record
 from app_model.schema import create_user_table
 from app_model.users import get_user, login_user, register_user
+from app_model.models import CountryRecord, CovidDataset
 
 
 def make_db(tmp_path):
@@ -114,3 +115,67 @@ def test_ask_ai_sends_the_question_and_returns_the_answer():
 
 def test_ask_ai_without_a_key_does_not_crash():
     assert "No API key" in ask_ai("hi", pd.DataFrame({"x": [1]}))
+
+
+def test_country_record_creation():
+    country = CountryRecord("UAE", "Asia", 5000)
+
+    assert country.country == "UAE"
+    assert country.continent == "Asia"
+    assert country.cases == 5000
+
+
+def test_country_record_display():
+    country = CountryRecord("UAE", "Asia", 5000)
+
+    assert country.display_details() == "UAE (Asia): 5000 cases"
+
+
+def test_dataset_country_count():
+    df = pd.DataFrame({
+        "Country": ["UAE", "India", "USA"],
+        "Continent": ["Asia", "Asia", "North America"],
+        "Cases": [5000, 10000, 15000]
+    })
+
+    dataset = CovidDataset(df)
+
+    assert dataset.get_country_count() == 3
+
+
+def test_dataset_total_and_average_cases():
+    df = pd.DataFrame({
+        "Country": ["UAE", "India", "USA"],
+        "Continent": ["Asia", "Asia", "North America"],
+        "Cases": [5000, 10000, 15000]
+    })
+
+    dataset = CovidDataset(df)
+
+    assert dataset.get_total_cases() == 30000
+    assert dataset.get_average_cases() == 10000.00
+
+
+def test_dataset_highest_case_country():
+    df = pd.DataFrame({
+        "Country": ["UAE", "India", "USA"],
+        "Continent": ["Asia", "Asia", "North America"],
+        "Cases": [5000, 10000, 15000]
+    })
+
+    dataset = CovidDataset(df)
+    highest = dataset.get_highest_case_country()
+
+    assert highest.country == "USA"
+    assert highest.cases == 15000
+
+
+def test_empty_dataset():
+    df = pd.DataFrame(columns=["Country", "Continent", "Cases"])
+
+    dataset = CovidDataset(df)
+
+    assert dataset.get_country_count() == 0
+    assert dataset.get_total_cases() == 0
+    assert dataset.get_average_cases() == 0
+    assert dataset.get_highest_case_country() is None
