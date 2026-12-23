@@ -1,226 +1,140 @@
-# COVID-19 Data Analysis Application
+# COVID-19 Data Explorer
 
-## 1. Project Overview
+A Streamlit application for exploring country-level COVID-19 case data. Users can register and sign in, search and chart the dataset, manage records, and ask an AI assistant questions about a summary of the data.
 
-This project is a Python-based COVID-19 Data Analysis Application developed using Streamlit. It retrieves country-level COVID-19 information from an external API, processes and stores the data, and presents it through an interactive dashboard.
+## Features
 
-The application includes user registration and login, password security, database management, data visualisation and an AI-assisted question-answering feature.
+- **User accounts:** Registration and login with bcrypt-hashed passwords.
+- **COVID-19 data:** Fetches country, continent, and case-count data from the [disease.sh API](https://disease.sh/); a CSV snapshot is included in the repository.
+- **Data explorer:** Search records by column, sort results, and view the data in a table.
+- **Dashboard:** Filter and group data, and view summary metrics and charts.
+- **Record management:** Add, edit, and delete rows in the shared dataset.
+- **Ask AI:** Ask questions about a compact dataset summary using Groq by default. This page requires an API key.
+- **SQLite storage:** Stores user accounts and the application's records locally.
 
-## 2. Features
+## Tech stack
 
-- **API Data Collection:** Retrieves COVID-19 data by country using the disease.sh API.
-- **Data Processing:** Converts JSON responses into a Pandas DataFrame, selects relevant columns and saves the cleaned data as a CSV file.
-- **User Authentication:** Allows users to register and log in using bcrypt password hashing.
-- **SQLite Database:** Stores user accounts and COVID-19 records.
-- **Data Page:** Displays records and supports searching and sorting.
-- **Interactive Dashboard:** Displays summary statistics and charts, with filters for exploring the dataset.
-- **Object-Oriented Programming:** Uses the `CountryRecord` and `CovidDataset` classes to represent country information and calculate dataset statistics.
-- **Data Management:** Supports creating, reading, updating and deleting COVID-19 records.
-- **AI Integration:** Allows users to ask questions about the dataset using an AI service.
+| Area | Technology |
+|---|---|
+| Language | Python |
+| Web app | Streamlit |
+| Data processing | pandas |
+| Database | SQLite (`sqlite3`) |
+| Password hashing | bcrypt |
+| Data source | disease.sh COVID-19 API |
+| AI client | OpenAI-compatible Python client, configured for Groq |
+| Tests | pytest |
 
-## 3. Technologies Used
-
-- Python
-- Streamlit
-- Pandas
-- SQLite
-- bcrypt
-- Requests
-- OpenAI API
-- Pytest
-
-## 4. Project Structure
-
-```text
-CST1510_CW2/
-│
-├── app_model/
-│   ├── __init__.py
-│   ├── ai.py
-│   ├── db.py
-│   ├── models.py
-│   ├── records.py
-│   ├── schema.py
-│   ├── session.py
-│   └── users.py
-│
-├── pages/
-│   ├── 1_Data.py
-│   ├── 2_Dashboard.py
-│   ├── 3_Manage.py
-│   └── 4_Ask_AI.py
-│
-├── DATA/
-│   └── raw.csv
-│
-├── tests/
-│   └── test_project.py
-│
-├── extras/
-│   ├── W08_Lab.ipynb
-│   ├── W09_Lab.ipynb
-│   ├── W10_Lab.ipynb
-│   ├── W11_Lab.ipynb
-│   └── W12_Lab.ipynb
-│
-├── .streamlit/
-│   ├── config.toml
-│   └── secrets.toml.example
-│
-├── auth.py
-├── fetch_data.py
-├── load_data.py
-├── main.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
-## 5. Installation
+## Getting started
 
 ### Requirements
 
-- Python 3.10 or later
-- Internet connection for retrieving API data
-- Git (optional, for cloning the repository)
+- Python 3.10 or newer
+- Git
+- An internet connection to refresh the data or use the AI page
 
-### Clone the repository
+Clone the repository and create a virtual environment:
 
 ```bash
 git clone https://github.com/shan060808-sys/CST1510_CW2.git
 cd CST1510_CW2
-```
-
-### Create a virtual environment
-
-```bash
 python -m venv .venv
 ```
 
-Activate it on Windows:
+Activate the environment:
 
 ```bash
-.venv\Scripts\activate
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\\Scripts\\Activate.ps1
 ```
 
-### Install dependencies
+Install dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-## 6. Running the Application
+### Prepare the data
 
-Follow these steps from the main project directory.
+The repository includes `DATA/raw.csv`. On its first run, `main.py` creates the database and imports this CSV if the records table does not exist. You can start the app directly using the command below.
 
-### Step 1: Fetch COVID-19 data
+To retrieve a fresh CSV from disease.sh and load it into SQLite, run:
 
 ```bash
 python fetch_data.py
-```
-
-This retrieves the data from the API, processes it and saves it to `DATA/raw.csv`.
-
-### Step 2: Load data into SQLite
-
-```bash
 python load_data.py
 ```
 
-This initialises the database and loads the COVID-19 records.
+`load_data.py` replaces the existing records table with the rows in `DATA/raw.csv`. Run it again whenever you want to reload that CSV.
 
-### Step 3: Start the Streamlit application
+### Start the app
 
 ```bash
 streamlit run main.py
 ```
 
-Open the local URL displayed in the terminal.
+Open the local URL shown in the terminal, then register an account or sign in. The **Data**, **Dashboard**, and **Manage** pages require login. The app's SQLite database is created at `DATA/app.db`.
 
-### Step 4: Register and log in
+## Ask AI configuration
 
-Create an account through the Register tab. After logging in, the protected application pages become available.
+The Ask AI page is optional; the rest of the app can be used without an AI key. To enable it, create `.streamlit/secrets.toml` with:
 
-## 7. Object-Oriented Programming
+```toml
+AI_API_KEY = "your-groq-api-key"
+```
 
-The project includes two additional classes.
+The current provider is Groq, configured in `app_model/ai.py`. Never commit `.streamlit/secrets.toml` or share the key. For Streamlit Community Cloud, add the same `AI_API_KEY` setting in the app's **Settings → Secrets**.
 
-### CountryRecord
+When you submit a question, the app sends the chat history and a compact dataset summary—including aggregate statistics, selected category counts, and up to five sample rows—to the configured AI provider. Do not use the AI feature with data you are not authorized to share with that provider.
 
-Represents an individual country and stores its country name, continent and number of COVID-19 cases.
+## Data and privacy notes
 
-### CovidDataset
+The source endpoint provides country-level COVID-19 data; `fetch_data.py` keeps the country, continent, and case-count fields. The checked-in CSV is a snapshot and may become outdated. Refresh it with `python fetch_data.py` when the API is available.
 
-Manages a collection of `CountryRecord` objects. It provides methods to count countries, calculate total and average cases, and identify the country with the highest number of cases.
+All signed-in users work with the same SQLite records. This coursework app is intended for learning and demonstration, not as a production authentication or data-management service. A local SQLite database may not persist across application restarts or deployments on hosting platforms with ephemeral storage.
 
-These classes are used by the dashboard to organise country information and calculate summary statistics.
+## Tests
 
-## 8. Database and Security
-
-The application uses SQLite to store user accounts and COVID-19 records.
-
-Passwords are not stored as plain text. The application uses bcrypt to generate salted password hashes and verify passwords during login.
-
-Database operations use parameterised SQL queries to help protect against SQL injection. User input is also validated before records are added or modified.
-
-Sensitive files, including local database files, user records and API keys, should not be committed to GitHub.
-
-## 9. Testing
-
-The project uses pytest to test important application functionality.
-
-The tests cover:
-
-- User registration and login.
-- Password hashing and verification.
-- Duplicate username handling.
-- Database CRUD operations.
-- Search validation.
-- AI functionality using a mocked client.
-- `CountryRecord` and `CovidDataset` classes.
-- Empty dataset handling.
-- Invalid and malformed input handling.
-
-Run the tests from the project directory:
+Run the test suite from the repository root:
 
 ```bash
 python -m pytest -v
 ```
 
-## 10. AI Configuration
+The tests cover registration and login, password hashing, record CRUD and search, AI request behavior with a mocked client, and the COVID-19 data model.
 
-The Ask AI page requires an API key.
+## Project structure
 
-For local development, create `.streamlit/secrets.toml` and add:
-
-```toml
-AI_API_KEY = "your-api-key"
+```text
+CST1510_CW2/
+├── app_model/              # Database, users, records, session, models, and AI
+├── pages/
+│   ├── 1_Data.py            # Searchable and sortable data table
+│   ├── 2_Dashboard.py      # Filters, metrics, and charts
+│   ├── 3_Manage.py         # Add, edit, and delete records
+│   └── 4_Ask_AI.py         # AI chat page
+├── DATA/
+│   └── raw.csv              # Included country-level data snapshot
+├── extras/                  # Coursework lab notebooks
+├── tests/
+│   └── test_project.py
+├── .streamlit/
+│   └── secrets.toml.example # Secrets placeholder; add your own secrets.toml
+├── fetch_data.py            # Fetch and clean data from disease.sh
+├── load_data.py             # Load CSV data and migrate legacy users
+├── main.py                  # Streamlit entry point and login/register
+├── auth.py                  # Earlier terminal-based authentication exercise
+└── requirements.txt
 ```
 
-For Streamlit Community Cloud, add the same setting under the application's Secrets configuration.
+## Deployment
 
-Never commit real API keys or the `secrets.toml` file to GitHub.
+The app can be deployed through [Streamlit Community Cloud](https://share.streamlit.io/): connect this repository, select `main.py` as the app file, and configure `AI_API_KEY` in the app's Secrets settings if you want to enable Ask AI. Consider the hosting platform's storage behavior before relying on SQLite for persistent records.
 
-The application can still be used without an AI key, although the Ask AI feature will be unavailable.
+## Acknowledgements
 
-## 11. Deployment
-
-The application can be deployed using Streamlit Community Cloud.
-
-1. Push the project to GitHub.
-2. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/).
-3. Connect the GitHub repository.
-4. Select the `main` branch.
-5. Set the main file path to `main.py`.
-6. Deploy the application.
-7. Configure `AI_API_KEY` under the application's Secrets settings if the AI feature is required.
-
-The SQLite database uses local application storage and is not a managed cloud database. Data persistence should therefore be considered when using the deployed application.
-
-## 12. Author
-
-**Project:** CST1510 Python Coursework 2 (CW2)
-
-**Dataset:** COVID-19 country-level data
-
-**Repository:** https://github.com/shan060808-sys/CST1510_CW2
+- COVID-19 country data: [disease.sh](https://disease.sh/)
+- Application and test libraries: [Streamlit](https://docs.streamlit.io/), [pandas](https://pandas.pydata.org/), [bcrypt](https://pypi.org/project/bcrypt/), [OpenAI Python library](https://github.com/openai/openai-python), and [pytest](https://docs.pytest.org/)
