@@ -9,7 +9,7 @@
 
 [Demo Video](https://drive.google.com/file/d/1mZWhL_a_QwJdWmAwm3gBpdSnk6TPlEUh/view?usp=sharing) 
 
-<img src="![alt text](image.png)" alt="Dashboard screenshot" width="800">
+<img src="c:\Users\Vinoth\Downloads\dashboard.jpeg" alt="Dashboard screenshot" width="800">
 
 </div>
 
