@@ -1,19 +1,3 @@
-## Step 6: Build `fetch_data.py`
-
-'''Now put Steps 2 to 5 into one file, as four small functions:
-
-| Function | Job |
-|---|---|
-| `get_data(url, params)` | Step 2: ask the API. Returns the JSON, or `None` if it failed |
-| `make_table(data, records_key)` | Steps 3 and 4: records to a table |
-| `tidy_data(df)` | Step 5: rename, keep, drop |
-| `save_data(df, path)` | write the table to `DATA/raw.csv` |
-
-The `try / except` in `get_data` means: if the internet is down, print a message instead of crashing.
-
-**Build.** Create `fetch_data.py` in your `CST1510_CW2` folder, paste this in, then change the settings at the top to your own (Steps 1 to 5):
-
-python'''
 """
 fetch_data.py - Week 8: get data from an API and save it as DATA/raw.csv.
 
@@ -33,7 +17,7 @@ RECORDS_KEY = None                # the key that holds the list of records (None
 
 RENAME = {"country": "Country", "continent": "Continent", "cases": "Cases"}                       # ugly column name -> short column name
 KEEP = ["Country", "Continent", "Cases"]                         # the columns you want, e.g. ["country", "continent", "cases"]
-MUST_HAVE = ["Country"]                    # drop any row that is empty in these columns
+MUST_HAVE = ["Country", "Continent"]                    # drop any row that is empty in these columns
 
 RAW_FILE = Path(__file__).parent / "DATA" / "raw.csv"
 

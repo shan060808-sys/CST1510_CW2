@@ -15,14 +15,19 @@ st.set_page_config(page_title="Ask AI", layout="wide")
 require_login()
 
 
+
 def find_api_key():
-    """Look in an environment variable first, then in .streamlit/secrets.toml."""
+    """Look for the API key in environment variables or Streamlit secrets."""
     key = os.environ.get("AI_API_KEY")
-    
+
+    if key:
+        return key
+
     try:
         return st.secrets["AI_API_KEY"]
-    except Exception:          # no secrets file, or no such key
+    except Exception:
         return None
+
 
 
 st.title("Ask AI about your data")
